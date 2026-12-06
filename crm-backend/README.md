@@ -54,7 +54,7 @@ The rules it follows, if you ever write another client:
 
 ## Deploying the backend on Vercel (no card needed)
 Not tested on a real Vercel deployment from here, so verify each step.
-1. Push this repo to GitHub, then Vercel -> Add New Project -> import it. Framework preset: Express (auto-detected, entry `src/index.ts`).
+1. Push this repo to GitHub, then Vercel -> Add New Project -> import it. Framework preset: Express. `npm run build` type-checks and bundles everything into one self-contained file, `dist/app.js` (CommonJS, no node_modules needed at runtime). Leave Vercel's Build Command / Output Directory overrides empty.
 2. Environment variables (Project Settings -> Environment Variables):
    `NODE_ENV=production`, `DATABASE_URL` (Supabase **Session pooler**, port 5432), `DATABASE_SSL=true` (+ `DATABASE_CA_CERT` if the TLS error appears),
    `JWT_SECRET` (new random), `CORS_ORIGINS=https://<your-frontend>.vercel.app`, `COOKIE_SAMESITE=strict`, `TRUST_PROXY=2`.

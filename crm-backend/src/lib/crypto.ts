@@ -1,14 +1,15 @@
 import { createHash, randomBytes } from "node:crypto";
-import { hash, verify } from "@node-rs/argon2";
+import { argon2id, argon2Verify } from "hash-wasm";
 
-// Argon2id (library default algorithm) with OWASP-recommended minimum parameters.
-const ARGON = { memoryCost: 19456, timeCost: 2, parallelism: 1 } as const;
-
-export const hashPassword = (pw: string) => hash(pw, ARGON);
+// Argon2id with OWASP-recommended minimum parameters (19 MiB, 2 passes, 1 lane).
+// hash-wasm is pure WASM (no native addon), so it bundles and runs on serverless hosts.
+// Output is the standard PHC string, interchangeable with other Argon2 implementations.
+export const hashPassword = (pw: string) =>
+  argon2id({ password: pw, salt: randomBytes(16), parallelism: 1, iterations: 2, memorySize: 19456, hashLength: 32, outputType: "encoded" });
 
 export async function verifyPassword(stored: string, pw: string): Promise<boolean> {
   try {
-    return await verify(stored, pw);
+    return await argon2Verify({ password: pw, hash: stored });
   } catch {
     return false;
   }
